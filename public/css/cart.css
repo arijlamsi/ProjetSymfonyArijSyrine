@@ -1,0 +1,211 @@
+.cart-container {
+    max-width: 800px;
+    margin: 60px auto;
+    padding: 0 24px;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ===== HERO BACKGROUND ===== */
+.cart-hero {
+    width: 100%;
+    height: 220px;
+    background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.cart-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.cart-hero-title {
+    position: relative;
+    z-index: 1;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.cart-hero-title span {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    opacity: 0.75;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* ===== PANIER VIDE ===== */
+.empty-cart {
+    text-align: center;
+    padding: 60px 40px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+}
+
+.empty-cart p {
+    color: #888;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+/* ===== LISTE ARTICLES ===== */
+.cart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    transition: border-color 0.2s;
+}
+
+.cart-item:hover {
+    border-color: #c8c8c8;
+}
+
+.item-info h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.item-info span {
+    font-size: 13px;
+    color: #888;
+}
+
+.item-price {
+    font-weight: 600;
+    font-size: 15px;
+    color: #1a1a1a;
+}
+
+/* ===== RÉSUMÉ ===== */
+.cart-summary {
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #1a1a1a;
+}
+
+.cart-summary form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cart-summary textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: #333;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fafafa;
+}
+
+.cart-summary textarea:focus {
+    border-color: #1a1a1a;
+    background: #fff;
+}
+
+/* ===== BOUTON VALIDER ===== */
+.cart-summary button[type="submit"] {
+    width: 100%;
+    padding: 14px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.cart-summary button[type="submit"]:hover {
+    background: #333;
+    transform: translateY(-1px);
+}
+
+.cart-summary button[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* ===== BOUTONS GÉNÉRAUX ===== */
+.btn-primary {
+    display: inline-block;
+    text-align: center;
+    padding: 12px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    background: #1a1a1a;
+    color: #fff;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #333;
+}
+
+/* ===== FLASH MESSAGES ===== */
+.flash {
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.flash-success {
+    background: #edfaf3;
+    border: 1px solid #a3e6c3;
+    color: #1e6b45;
+}
+
+.flash-warning {
+    background: #fff8ec;
+    border: 1px solid #fcd99a;
+    color: #7a4f00;
+}

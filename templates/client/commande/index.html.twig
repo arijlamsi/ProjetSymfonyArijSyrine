@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Order{% endblock %}
+
+{% block body %}
+<h1>🧾 Your Order</h1>
+
+<p>Status: <strong>{{ commande.statut }}</strong></p>
+
+<ul>
+    {% for ligne in commande.lignes %}
+        <li>
+            {{ ligne.plat.nom }} × {{ ligne.quantite }}
+            — {{ ligne.prixUnitaire }} €
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

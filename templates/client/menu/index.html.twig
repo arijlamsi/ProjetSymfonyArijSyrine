@@ -1,0 +1,254 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ asset('css/menu.css') }}">
+{% endblock %}
+
+{% block title %}Menu{% endblock %}
+
+{% block body %}
+
+<!-- ================= NAVBAR ================= -->
+<nav class="client-nav">
+    <div class="logo">Whole Foods</div>
+    <a href="{{ path('client_cart') }}" class="cart-link">
+        🛒 Cart
+        <span id="cart-count">
+            {{ app.session.get('cart') ? app.session.get('cart')|reduce((carry, v) => carry + v, 0) : 0 }}
+        </span>
+    </a>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <div class="hero-slides">
+        <img src="{{ asset('images/hero/hero1.jpg') }}" class="hero-slide active">
+        <img src="{{ asset('images/hero/hero2.jpg') }}" class="hero-slide">
+        <img src="{{ asset('images/hero/hero10.png') }}" class="hero-slide">
+    </div>
+    <div class="hero-overlay">
+    <form class="search-wrapper" action="{{ path('client_menu_search') }}" method="GET">
+        <input type="text" id="searchInput" name="q" class="search-bar" placeholder="What's on your mind...">
+        <button type="submit" id="searchBtn">🔍</button>
+    </form>
+</div>
+</section>
+
+<!-- ================= MENU LAYOUT ================= -->
+<div class="menu-layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="categories">
+        <ul>
+            {% for category in categories %}
+                <li class="{{ category == activeCategory ? 'active' : '' }}">
+                    <a href="{{ path('client_menu', { category: category }) }}">
+                        {% if category == 'Dessert' %}
+                            <img src="{{ asset('images/plates/dessert.jpg') }}">
+                        {% elseif category == 'Appetizer' %}
+                            <img src="{{ asset('images/plates/entree.jpg') }}">
+                        {% elseif category == 'Main course' %}
+                            <img src="{{ asset('images/plates/main.jpg') }}">
+                        {% elseif category == 'Drinks' %}
+                            <img src="{{ asset('images/plates/boisson.jpg') }}">
+                        {% else %}
+                            <img src="{{ asset('images/categories/default.jpg') }}">
+                        {% endif %}
+                        <span>{{ category }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <!-- ===== PRODUCTS ===== -->
+    <main class="products">
+        <h2>{{ activeCategory }}</h2>
+
+        <div class="product-grid">
+            {% for plat in plats %}
+                <div class="product-card"
+                    data-id="{{ plat.id }}"
+                    data-nom="{{ plat.nom }}"
+                    data-prix="{{ plat.prix }}"
+                    data-description="{{ plat.description ?? 'Aucune description disponible' }}"
+                    data-image="{{ plat.image ? asset('images/plats/' ~ plat.image) : asset('images/plats/default.png') }}">
+
+                    <div class="card-img-wrap">
+                        {% if plat.image %}
+                            <img src="{{ asset('images/plats/' ~ plat.image) }}" alt="{{ plat.nom }}">
+                        {% else %}
+                            <img src="{{ asset('images/plats/default.png') }}" alt="{{ plat.nom }}">
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body">
+                        <p class="card-name">{{ plat.nom }}</p>
+                        <p class="card-desc">Delicious {{ plat.nom|lower }}</p>
+
+                        <div class="card-bottom">
+                            <p class="card-price">{{ plat.prix }} TND</p>
+                            <button class="btn-plus-card">+</button>
+                        </div>
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<!-- ================= POPUP ================= -->
+<div id="modalOverlay" class="modal-overlay">
+    <div class="modal-content">
+
+        <span id="modalClose" class="modal-close">&times;</span>
+
+        <div class="modal-left">
+            <img id="modalImage" src="">
+        </div>
+
+        <div class="modal-right">
+            <h3 id="modalTitle"></h3>
+            <p id="modalDesc"></p>
+
+            <div class="modal-qty">
+                <button id="modalMinus">-</button>
+                <span id="modalQty">1</span>
+                <button id="modalPlus">+</button>
+            </div>
+
+            <div id="modalPrice" class="modal-price"></div>
+
+            <button class="modal-add-btn">Add to Cart</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("modalOverlay");
+    const modalImg = document.getElementById("modalImage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalPrice = document.getElementById("modalPrice");
+    const modalQty = document.getElementById("modalQty");
+
+    const btnPlus = document.getElementById("modalPlus");
+    const btnMinus = document.getElementById("modalMinus");
+    const btnClose = document.getElementById("modalClose");
+    const modalAddBtn = document.querySelector(".modal-add-btn");
+
+    let currentQty = 1;
+    let currentPrice = 0;
+    let currentPlatId = null;
+
+    // ================= RECHERCHE =================
+    const searchBtn = document.getElementById("searchBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    searchBtn.addEventListener("click", function () {
+        const query = searchInput.value.toLowerCase().trim();
+        const cards = document.querySelectorAll(".product-card");
+
+        cards.forEach(card => {
+            const nom = card.dataset.nom.toLowerCase();
+            card.style.display = nom.includes(query) ? "flex" : "none";
+        });
+
+        // Si la recherche est vide, tout réafficher
+        if (query === "") {
+            cards.forEach(card => card.style.display = "flex");
+        }
+    });
+
+    // OUVRIR LE MODAL
+    document.querySelectorAll(".btn-plus-card").forEach(button => {
+        button.addEventListener("click", function () {
+
+            const card = this.closest(".product-card");
+
+            currentPlatId = card.dataset.id;
+            currentPrice = parseFloat(card.dataset.prix);
+            const title = card.dataset.nom;
+            const image = card.dataset.image;
+
+            modalTitle.innerText = title;
+            modalDesc.innerText = card.dataset.description;
+            modalImg.src = image;
+
+            currentQty = 1;
+            modalQty.innerText = currentQty;
+            modalPrice.innerText = currentPrice.toFixed(2) + " TND";
+
+            modal.style.display = "flex";
+        });
+    });
+
+    // AUGMENTER QUANTITE
+    btnPlus.addEventListener("click", function () {
+        currentQty++;
+        modalQty.innerText = currentQty;
+        modalPrice.innerText = (currentPrice * currentQty).toFixed(2) + " TND";
+    });
+
+    // DIMINUER QUANTITE
+    btnMinus.addEventListener("click", function () {
+        if (currentQty > 1) {
+            currentQty--;
+            modalQty.innerText = currentQty;
+            modalPrice.innerText = (currentPrice * currentQty).toFixed(2) + " TND";
+        }
+    });
+
+    // FERMER MODAL (croix)
+    btnClose.addEventListener("click", function () {
+        modal.style.display = "none";
+    });
+
+    // FERMER SI CLICK EN DEHORS
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+
+    // AJOUTER AU PANIER
+    modalAddBtn.addEventListener("click", function () {
+
+        if (!currentPlatId) return;
+
+        fetch('/client/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ platId: currentPlatId, quantity: currentQty })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const cartCount = document.getElementById("cart-count");
+                cartCount.innerText = data.count;
+                cartCount.classList.add("bump");
+                setTimeout(() => cartCount.classList.remove("bump"), 300);
+                modal.style.display = "none";
+            }
+        })
+        .catch(err => console.error("Erreur panier:", err));
+    });
+
+    // SLIDESHOW HERO
+    const slides = document.querySelectorAll(".hero-slide");
+    let current = 0;
+    setInterval(() => {
+        slides[current].classList.remove("active");
+        current = (current + 1) % slides.length;
+        slides[current].classList.add("active");
+    }, 3000);
+
+});
+</script>
+
+{% endblock %}

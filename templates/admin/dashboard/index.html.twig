@@ -1,0 +1,44 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block main %}
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+
+    <div style="background:#fff; border-radius:8px; padding:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.1); border-left: 4px solid #3b82f6;">
+        <div style="font-size:0.85rem; color:#6b7280; margin-bottom:0.5rem;">Total Commandes</div>
+        <div style="font-size:2rem; font-weight:700; color:#1f2937;">{{ totalCommandes }}</div>
+    </div>
+
+    <div style="background:#fff; border-radius:8px; padding:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.1); border-left: 4px solid #f59e0b;">
+        <div style="font-size:0.85rem; color:#6b7280; margin-bottom:0.5rem;">En Attente</div>
+        <div style="font-size:2rem; font-weight:700; color:#1f2937;">{{ commandesEnAttente }}</div>
+    </div>
+
+    <div style="background:#fff; border-radius:8px; padding:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.1); border-left: 4px solid #10b981;">
+        <div style="font-size:0.85rem; color:#6b7280; margin-bottom:0.5rem;">Revenu Total</div>
+        <div style="font-size:2rem; font-weight:700; color:#1f2937;">{{ revenuTotal|number_format(2) }} TND</div>
+    </div>
+
+</div>
+
+<div style="background:#fff; border-radius:8px; padding:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.1);">
+    <h3 style="margin-top:0; color:#1f2937;">🍽️ Plats les plus commandés</h3>
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="border-bottom:2px solid #e5e7eb;">
+                <th style="text-align:left; padding:0.75rem; color:#6b7280; font-size:0.85rem;">Plat</th>
+                <th style="text-align:right; padding:0.75rem; color:#6b7280; font-size:0.85rem;">Quantité commandée</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for plat in platsPopulaires %}
+            <tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:0.75rem; color:#1f2937;">{{ plat.nom }}</td>
+                <td style="padding:0.75rem; text-align:right; font-weight:600; color:#3b82f6;">{{ plat.totalQty }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

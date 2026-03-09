@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/cart.css') }}">
+{% endblock %}
+
+{% block title %} Your order{% endblock %}
+
+{% block body %}
+
+<!-- ===== HERO ===== -->
+<div class="cart-hero">
+    <div class="cart-hero-title">
+        🛒 Your order
+        <span>Verify your order before confirmationr</span>
+    </div>
+</div>
+
+<div class="cart-container">
+
+    {% for message in app.flashes('success') %}
+        <div class="flash flash-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('warning') %}
+        <div class="flash flash-warning">{{ message }}</div>
+    {% endfor %}
+
+    {% if items is empty %}
+        <div class="empty-cart">
+            <p>Your cart is empty.</p>
+            <a href="{{ path('client_menu', {category: 'Main'}) }}" class="btn-primary">
+                Go back to menu
+            </a>
+        </div>
+    {% else %}
+
+        <div class="cart-list">
+            {% for item in items %}
+                <div class="cart-item">
+                    <div class="item-info">
+                        <h4>{{ item.plat.nom }}</h4>
+                        <span>Quantity: {{ item.quantity }}</span>
+                    </div>
+                    <div class="item-price">{{ item.subtotal }} DT</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-summary">
+            <div class="total-row">
+                <span>Total</span>
+                <strong>{{ total }} DT</strong>
+            </div>
+            <form method="POST" action="{{ path('client_cart_checkout') }}">
+                <textarea name="noteClient" placeholder="Note for the kitchen (optional)..." rows="3"></textarea>
+                <button type="submit">Place your order →</button>
+            </form>
+        </div>
+
+    {% endif %}
+</div>
+
+{% endblock %}
